@@ -1,0 +1,118 @@
+[
+    {
+        "type": "client",
+        "name": "Illegal Hostname using space",
+        "url": "gemini-lite://local host/test",
+        "transactions": [],
+        "exitcode": 1,
+        "stdout": "",
+        "justification": "Section 'Requests' in https://geminiprotocol.net/docs/protocol-specification.gmi requires the client to reject URIs whose hostname contains illegal characters such as spaces."
+  },
+    {
+        "type": "client",
+        "name": "Empty field for meta",
+        "url": "gemini-lite://localhost/empty-meta",
+        "transactions": [
+            {
+                "url": "gemini-lite://localhost/empty-meta",
+                "reply": "20 \r\nHello"
+            }
+        ],
+        "exitcode": 0,
+        "stdout": "Hello",
+        "justification": "Section 'Response Header' in https://geminiprotocol.net/docs/protocol-specification.gmi states that the meta can be empty if required by the status code. Since status 20 does not impose contraints on the meta field, the client must accept an empty meta and proccess it."
+    },
+    {
+        "type": "client",
+        "name": "Handle non-text MIME type",
+        "url": "gemini-lite://localhost/image",
+        "transactions": [
+            {
+                "url": "gemini-lite://localhost/image",
+                "reply": "20 application/octet-strea\r\nBINARYDATA"
+            }
+        ],
+        "exitcode": 0,
+        "stdout": "BINARYDATA",
+        "justification":  "Section 'Success' in Status Code: https://geminiprotocol.net/docs/protocol-specification.gmi states that a client should handle MIME types other than text. The client must accept the response and process the body rather than rejecting it. "  
+    },
+    {
+        "type": "client",
+        "name": "Handling empty path",
+        "url": "gemini-lite://localhost",
+        "transactions": [
+            {
+                "url": "gemini-lite://localhost",
+                "reply": "20 text/plain\r\nOK"
+            }
+        ],
+        "exitcode": 0,
+        "stdout": "OK",
+        "justification":  "Section 'Requests' in https://geminiprotocol.net/docs/protocol-specification.gmi states that when a client issues a request with an empty path, it should add a trailing '/'. The client must treat the responds as valid rather than failing the request."  
+    },
+    {
+        "type": "server",
+        "name": "LF request termination",
+        "documents": {},
+        "request": "gemini-lite://localhost/lf-only\n",
+        "reply_regex": "^59( .*)?$",
+        "body": "",
+        "justification":  "Section Responses in https://geminiprotocol.net/docs/protocol-specification.gmi states that server should reject clients that terminate the request with LF only."  
+    },
+    {
+        "type": "server",
+        "name": "Empty path and slash are equivalence",
+        "documents": {},
+        "request": "gemini-lite://localhost\r\n",
+        "reply_regex": "^20 text/gemini.*$",
+        "body": "Hello",
+        "justification": "Section Overview in https://geminiprotocol.net/docs/protocol-specification.gmi specifies that an empty path and '/' are equivalent. The server must support both without sending a redirection."
+    },
+    {
+        "type": "server",
+        "name": "Reject request with fragment",
+        "documents": {},
+        "request": "gemini-lite://localhost/test#fragment1\r\n",
+        "reply_regex": "^59( .*)?$",
+        "body": "",
+        "justification": "Section 'Requests' in https://geminiprotocol.net/docs/protocol-specification.gmi states that the server must reject requests that contain a fragment as part of it."
+    },
+    {
+        "type": "server",
+        "name": "Recognizing encoded and CRLF line breaks",
+        "documents": {},
+        "request": "gemini-lite://localhost/test?input=Computer%0ANetworks\r\n",
+        "reply_regex": "^20 text/gemini.*$",
+        "body": "Receiived: Computer\nNetworks",
+        "justification": "In section 'Status codes' in Input expected in https://geminiprotocol.net/docs/protocol-specification.gmi it is specified that the user input should be encoded as '%0A', but the server must correctly interpret such line breaks(both '%0A' and '%0D%0A')."
+    },
+    {
+        "type": "proxy",
+        "name": "Modify request or response",
+        "request": "gemini-lite://localhost/file.txt\r\n",
+        "server_transactions": [
+        {
+            "url": "gemini-lite://localhost/file.txt",
+            "reply": "20 text/plain\r\nHello"
+        }
+        ],
+        "reply_regex": "^20 text/plain$",
+        "body": "Hello",
+        "justification": "In Section 'Intermediaries (proxies)' of https://geminiprotocol.net/docs/protocol-specification.gmi  states that a Gemini proxy can modify requests and responses arbitrarily."
+    },
+    {
+        "type": "proxy",
+        "name": "Client indication of proxy usage",
+        "request": "gemini-lite://localhost/file.txt\r\n",
+        "server_transactions": [
+            {
+                "url": "gemini-lite://localhost/file.txt",
+                "reply": "20 text/plain\r\nHello"
+            }
+        ],
+        "reply_regex": "^20 text/plain$",
+        "body": "Hello",
+        "justification": "Section 'Intermediaries (proxies)' in https://geminiprotocol.net/docs/protocol-specification.gmi states that clients which support proxies SHOULD clearly indicate the users when a proxy is being used."
+    }
+
+]

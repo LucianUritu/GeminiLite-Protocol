@@ -1,0 +1,4 @@
+# Welcome to Lucian's Boogle Gemini Server
+=> /hello.gmi Hello World
+=> /test.txt .txt document
+=> /sea.jpg beautiful sea
